@@ -1,0 +1,4 @@
+[INFO] System started
+[WARNING] Low memory
+[ERROR] Disk not found
+[INFO] User logged in

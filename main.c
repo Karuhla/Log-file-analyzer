@@ -4,38 +4,70 @@
 void stripNewline(char *field);
 void analyzeLine(char* line, int *info, int *warning, int *error, int *unknown);
 
-int main(){
+int main(int argc, char *argv[]){
+
+    if (argc != 3){
+        printf("Usage: %s <input_file> <output_file>\n", argv[0]);
+        return 1;
+    }
 
     int infoCount = 0;
     int warningCount = 0;
     int errorCount = 0;
     int unknownCount = 0;
     char line[256] = { '\0' };
+    int flag = 0;
 
-    FILE *file = NULL;
-    const char *name = "log.txt";
+    FILE *inputFile = NULL;
+    FILE *outputFile = NULL;
+    const char *inputFileName = argv[1];
+    const char *outputFileName = argv[2];
 
-    file = fopen(name, "r");
+    inputFile = fopen(inputFileName, "r");
 
-    if(file == NULL){
-        printf("The file %s does not exist.\n", name);
+    if(inputFile == NULL){
+
+        printf("The file %s does not exist.\n", inputFileName);
         return 1;
+
     }
 
-    while(fgets(line, sizeof(line), file) != NULL){
+    while(fgets(line, sizeof(line), inputFile) != NULL){
         
         stripNewline(line);
-        puts(line);
         analyzeLine(line, &infoCount, &warningCount, &errorCount, &unknownCount);
 
     }
 
-    printf("Number of info: %d.\n", infoCount);
-    printf("Number of warnings: %d.\n", warningCount);
-    printf("Number of errors: %d.\n", errorCount);
-    printf("Number of unknown: %d.\n", unknownCount);
+    printf("Log Summary\n");
+    printf("-----------\n");
+    printf("INFO:    %d\n", infoCount);
+    printf("WARNING: %d\n", warningCount);
+    printf("ERROR:   %d\n", errorCount);
+    printf("UNKNOWN: %d\n", unknownCount);
 
-    fclose(file);
+    outputFile = fopen(outputFileName, "w");
+
+    if(outputFile == NULL){
+
+        printf("Could not open %s for writing.\n", outputFileName);
+        fclose(inputFile);
+        return 1;
+
+    }
+
+    flag = fprintf(outputFile, "Log Summary\n-----------\nINFO:    %d\nWARNING: %d\nERROR:   %d\nUNKNOWN: %d\n", 
+        infoCount, warningCount, errorCount, unknownCount);
+    
+    if (flag < 0) {
+        printf("Could not write to %s.\n", outputFileName);
+    } else {
+        printf("Successfully written to %s.\n", outputFileName);
+    }
+
+
+    fclose(inputFile);
+    fclose(outputFile);
     return 0;
 
 }
@@ -44,7 +76,7 @@ void stripNewline(char *field){
 
     int n = strlen(field);
 
-    if (field[n - 1] == '\n'){
+    if (n > 0 && field[n - 1] == '\n'){
         field[n - 1] = '\0';
     }
 
